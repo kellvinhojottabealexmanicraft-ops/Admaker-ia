@@ -1,0 +1,65 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AdMaker AI</title>
+<style>
+:root{--bg:#07070f;--card:#0e0f2b;--b:#26286a;--p:#8b5cf6;--bl:#1d3a8a;--t:#ececff;--m:#9b9dc9}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--t);background:radial-gradient(800px 500px at 85% -5%,#4c1d9588,transparent),radial-gradient(700px 500px at -10% 20%,#1d3a8a66,transparent),var(--bg);min-height:100vh}
+a{color:inherit}h1,h2,h3{margin:.3em 0}.w{max-width:1000px;margin:auto;padding:0 18px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:8px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;display:flex;gap:8px;align-items:center}.logo i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--bl),var(--p));display:grid;place-items:center;font-style:normal;font-size:15px}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--b);background:var(--card);color:var(--t);padding:9px 15px;border-radius:10px;transition:.2s}
+button:hover{transform:translateY(-1px);border-color:var(--p)}.pri{background:linear-gradient(135deg,var(--bl),var(--p));border:0;font-weight:600}.sm{padding:5px 10px;font-size:13px}
+.hero{text-align:center;padding:50px 0 30px;animation:up .7s}.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.1}.hero h1 span{background:linear-gradient(90deg,#60a5fa,var(--p));-webkit-background-clip:text;color:transparent}
+.hero p{color:var(--m);max-width:560px;margin:14px auto 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--b);border-radius:16px;padding:18px;animation:up .5s}.card:hover{border-color:var(--p)}
+.tag{font-size:12px;color:#c4b5fd;background:#8b5cf622;padding:2px 8px;border-radius:99px}.m{color:var(--m)}
+.price{font-size:28px;font-weight:800}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1}}
+input,select,textarea{width:100%;font:inherit;color:var(--t);background:#0a0b22;border:1px solid var(--b);border-radius:10px;padding:10px;margin:4px 0 10px}
+textarea{min-height:200px}label{font-size:13px;color:var(--m)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.tabs button.on{background:var(--p);border-color:var(--p)}
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:9}.modal .card{width:100%;max-width:400px}
+pre{white-space:pre-wrap;font:inherit;margin:8px 0}.err{color:#fca5a5}.warn{background:#f59e0b22;border:1px solid #f59e0b66;border-radius:10px;padding:10px;margin:8px 0;color:#fcd34d}
+img.ad{width:100%;border-radius:12px;margin-top:8px}.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+</style></head><body><div class="w"><div id="app"></div></div><div id="m"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me=null,st={plans:{}},tab='gen',last=null,busy=false;
+async function api(p,o={}){const r=await fetch('/api'+p,{method:o.m||'GET',headers:{'content-type':'application/json'},body:o.b?JSON.stringify(o.b):undefined});let j={};try{j=await r.json()}catch{}if(!r.ok)throw Object.assign(new Error(j.error||'Erro'),j);return j}
+async function init(){st=await api('/status');try{me=await api('/me')}catch{me=null}render()}
+function logo(){return '<div class="logo"><i>✦</i>AdMaker AI</div>'}
+function render(){me?dash():landing()}
+function landing(){
+ const ex=[['Pizzaria Bella','Instagram Ads','Título: "Sua noite merece uma pizza de verdade"','Descrição: Massa artesanal, entrega rápida. Peça agora e ganhe borda recheada.'],['Loja Moda Viva','Google Ads','Título: "Moda feminina com até 40% OFF"','Descrição: Novas coleções com frete grátis acima de R$199.'],['Studio Fit','TikTok Ads','Roteiro: 0-3s: close no tênis; 3-10s: treino rápido; fim: "Aula grátis hoje".','']];
+ $('#app').innerHTML=`<nav>${logo()}<div><button onclick="auth('login')">Entrar</button> <button class="pri" onclick="auth('register')">Começar agora</button></div></nav>
+ <section class="hero"><span class="tag">IA para pequenos negócios</span><h1>Crie anúncios que vendem em <span>minutos</span></h1><p>Informe seu negócio e gere títulos, textos, ideias, imagens e roteiros de vídeo para Google, YouTube, Instagram, Facebook e TikTok.</p><button class="pri" onclick="auth('register')">Começar agora</button></section>
+ <h2>Funcionalidades</h2><div class="grid">${[['✍️','Textos persuasivos','Títulos, descrições e CTAs por plataforma.'],['🖼️','Imagens publicitárias','Geradas por IA a partir do seu produto.'],['🎬','Roteiros de vídeo','Cena a cena para YouTube e TikTok.'],['🚀','Publicação (em breve)','Conexão oficial com Google, Meta e TikTok Ads.']].map(f=>`<div class="card"><div style="font-size:26px">${f[0]}</div><h3>${f[1]}</h3><span class="m">${f[2]}</span></div>`).join('')}</div>
+ <h2>Exemplos do formato</h2><p class="m">Ilustrações do layout dos resultados — não são gerações reais.</p><div class="grid">${ex.map(e=>`<div class="card"><span class="tag">${e[1]}</span><h3>${e[0]}</h3><p>${e[2]}</p><p class="m">${e[3]}</p></div>`).join('')}</div>
+ <h2>Planos</h2>${plans()}<p class="m" style="text-align:center;padding:30px 0">© AdMaker AI</p>`}
+function plans(){return `<div class="grid">${Object.entries(st.plans).map(([k,p])=>`<div class="card"><h3>${p.name}</h3><div class="price">${p.price?'R$ '+p.price+'<small class="m">/mês</small>':'Grátis'}</div><p class="m">${p.limit} anúncios/mês</p><button class="${k=='pro'?'pri':''}" onclick="${me?`buy('${k}')`:`auth('register')`}">${k=='free'?'Começar':'Assinar'}</button></div>`).join('')}</div>`}
+function auth(mode){const reg=mode=='register';$('#m').innerHTML=`<div class="modal" onclick="if(event.target==this)this.remove()"><div class="card"><h3>${reg?'Criar conta':'Entrar'}</h3>${reg?'<label>Nome</label><input id="an">':''}<label>E-mail</label><input id="ae" type="email"><label>Senha</label><input id="ap" type="password"><div id="ar" class="err"></div><button class="pri" onclick="doAuth('${mode}')">${reg?'Cadastrar':'Entrar'}</button> <button onclick="$('#m').innerHTML=''">Cancelar</button></div></div>`}
+async function doAuth(mode){try{await api('/'+mode,{m:'POST',b:{name:$('#an')?.value,email:$('#ae').value,password:$('#ap').value}});$('#m').innerHTML='';me=await api('/me');tab='gen';render()}catch(e){$('#ar').textContent=e.message}}
+async function logout(){await api('/logout',{m:'POST'});me=null;render()}
+function dash(){const t=[['gen','Criar'],['hist','Histórico'],['fav','Favoritos'],['plans','Planos'],['int','Integrações'],['prof','Perfil']];if(me.role=='admin')t.push(['adm','Admin']);
+ $('#app').innerHTML=`<nav>${logo()}<span class="m">${esc(me.name)} · ${me.used}/${me.limit} este mês</span></nav><div class="tabs">${t.map(x=>`<button class="${tab==x[0]?'on':''}" onclick="tab='${x[0]}';dash()">${x[1]}</button>`).join('')}</div><div id="v"></div>`;
+ ({gen,hist:()=>list(0),fav:()=>list(1),plans:()=>$('#v').innerHTML=plans(),int,prof,adm})[tab]()}
+function gen(){const o=['Google Ads','YouTube Ads','Instagram Ads','Facebook Ads','TikTok Ads'].map(x=>`<option>${x}</option>`).join('');
+ $('#v').innerHTML=`${st.ai_text?'':'<div class="warn">⚠️ Integração de IA pendente: configure ANTHROPIC_API_KEY no servidor. A geração ficará desativada até lá.</div>'}
+ <div class="card"><label>Nome da empresa</label><input id="f1"><label>Tipo de negócio</label><input id="f2" placeholder="Ex.: pizzaria"><label>Produto ou serviço</label><textarea id="f3" style="min-height:70px"></textarea><label>Público-alvo</label><input id="f4"><label>Objetivo da campanha</label><input id="f5" placeholder="Ex.: mais pedidos no delivery"><label>Plataforma</label><select id="f6">${o}</select>
+ <label><input type="checkbox" id="f7" style="width:auto"> Gerar imagem ${st.ai_image?'':'(integração de imagem pendente)'}</label><div id="ge" class="err"></div><button class="pri" id="gb" onclick="doGen()">Gerar anúncio</button></div><div id="res"></div>`}
+async function doGen(){if(busy)return;busy=true;$('#gb').textContent='Gerando...';$('#ge').textContent='';
+ try{const r=await api('/generate',{m:'POST',b:{company:f1.value,type:f2.value,product:f3.value,audience:f4.value,goal:f5.value,platform:f6.value,withImage:f7.checked}});me=await api('/me');
+  $('#res').innerHTML=`<div class="card"><pre>${esc(r.output)}</pre>${r.image?`<img class="ad" src="${r.image}">`:''}${r.imgNote?`<div class="warn">${esc(r.imgNote)}</div>`:''}<p class="m">Salvo no histórico.</p></div>`}
+ catch(e){$('#ge').textContent=e.message}busy=false;$('#gb').textContent='Gerar anúncio'}
+async function list(fav){const a=await api('/ads'+(fav?'?fav=1':''));last=a;
+ $('#v').innerHTML=`<button class="pri sm" onclick="tab='gen';dash()">+ Criar novo anúncio</button>`+(a.length?a.map((x,i)=>`<div class="card" style="margin-top:12px"><span class="tag">${esc(x.platform)}</span> <b>${esc(x.title)}</b><pre>${esc(x.output.slice(0,400))}${x.output.length>400?'…':''}</pre>${x.image?`<img class="ad" src="${x.image}">`:''}<div class="row"><button class="sm" onclick="fv(${x.id})">${x.fav?'★ Favorito':'☆ Favoritar'}</button><button class="sm" onclick="ed(${i})">Editar</button><button class="sm" onclick="dl(${i})">Baixar</button><button class="sm" onclick="del(${x.id})">Excluir</button></div></div>`).join(''):'<p class="m">Nada aqui ainda.</p>')}
+const fv=async id=>{await api('/ads/'+id+'/fav',{m:'POST'});dash()},del=async id=>{if(confirm('Excluir?')){await api('/ads/'+id,{m:'DELETE'});dash()}};
+function dl(i){const x=last[i],a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x.title+'\n\n'+x.output],{type:'text/plain'}));a.download='anuncio-'+x.id+'.txt';a.click();if(x.image){const b=document.createElement('a');b.href=x.image;b.download='anuncio-'+x.id+'.png';b.click()}}
+function ed(i){const x=last[i];$('#m').innerHTML=`<div class="modal"><div class="card" style="max-width:640px"><h3>Editar</h3><input id="et" value="${esc(x.title)}"><textarea id="eo" style="min-height:300px">${esc(x.output)}</textarea><button class="pri" onclick="sv(${x.id})">Salvar</button> <button onclick="$('#m').innerHTML=''">Cancelar</button></div></div>`}
+async function sv(id){await api('/ads/'+id,{m:'PUT',b:{title:et.value,output:eo.value}});$('#m').innerHTML='';dash()}
+async function buy(p){if(p=='free')return;try{location=(await api('/checkout',{m:'POST',b:{plan:p}})).url}catch(e){alert(e.message)}}
+async function int(){const a=await api('/integrations');$('#v').innerHTML=a.map(i=>`<div class="card" style="margin-bottom:12px"><b>${i.name}</b> <span class="tag">${i.status}</span><p class="m">${i.note}</p><button class="sm" onclick="api('/integrations/${i.id}/connect',{m:'POST'}).catch(e=>alert(e.message))">Conectar conta</button></div>`).join('')}
+function prof(){$('#v').innerHTML=`<div class="card"><label>Nome</label><input id="pn" value="${esc(me.name)}"><label>E-mail</label><input value="${esc(me.email)}" disabled><p class="m">Plano: ${st.plans[me.plan].name}</p><button class="pri" onclick="api('/me',{m:'PUT',b:{name:pn.value}}).then(init)">Salvar</button> <button onclick="logout()">Sair</button></div>`}
+async function adm(){const s=await api('/admin/stats');$('#v').innerHTML=`<div class="grid"><div class="card"><div class="price">${s.users}</div>usuários</div><div class="card"><div class="price">${s.ads}</div>anúncios</div></div><div class="card">${s.list.map(u=>`<div class="row" style="justify-content:space-between;align-items:center"><span>${esc(u.name)} <span class="m">${esc(u.email)}</span></span><select style="width:auto" onchange="api('/admin/users/${u.id}',{m:'PUT',b:{plan:this.value}})">${Object.keys(st.plans).map(k=>`<option ${k==u.plan?'selected':''}>${k}</option>`).join('')}</select></div>`).join('')}</div>`}
+init();
+</script></body></html>
+                                                                
