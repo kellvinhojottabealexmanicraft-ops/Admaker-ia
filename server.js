@@ -9,7 +9,7 @@ create table if not exists ads(id integer primary key,user_id integer,platform t
 const PLANS={free:{name:'Grátis',limit:5,price:0},basic:{name:'Básico',limit:50,price:29},pro:{name:'Profissional',limit:300,price:79},premium:{name:'Premium',limit:2000,price:199}};
 const PRICE={basic:E.STRIPE_PRICE_BASIC,pro:E.STRIPE_PRICE_PRO,premium:E.STRIPE_PRICE_PREMIUM};
 const app=express();app.set('trust proxy',1);
-app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],imgSrc:["'self'","data:"],styleSrc:["'self'","'unsafe-inline'"],scriptSrc:["'self'","'unsafe-inline'"]}}}));
+app.use(helmet({contentSecurityPolicy:false}));
 // Webhook Stripe (corpo bruto, antes do express.json)
 app.post('/api/webhook',express.raw({type:'*/*'}),(req,res)=>{
  const sec=E.STRIPE_WEBHOOK_SECRET;if(!sec)return res.status(501).end();
