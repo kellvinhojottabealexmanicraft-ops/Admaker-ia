@@ -44,7 +44,7 @@ app.get('/api/me',auth,(req,res)=>{
  const used=db.prepare("select count(*) c from ads where user_id=? and created>=date('now','start of month')").get(req.u.id).c;
  res.json({...pub(req.u),used,limit:PLANS[req.u.plan].limit})});
 app.put('/api/me',auth,(req,res)=>{const n=S(req.body.name,80);if(!n)return res.status(400).json({error:'Nome inválido.'});db.prepare('update users set name=? where id=?').run(n,req.u.id);res.json({ok:true})});
-app.get('/api/status',(req,res)=>res.json(.{ai_text:!!E.GROQ_API_KEY_image:!!E.OPENAI_API_KEY,payments:!!E.STRIPE_SECRET_KEY,plans:PLANS}));
+app.get('/api/status',(req,res)=>res.json({ai_text:!!E.GROQ_API_KEY,ai_image:!!E.OPENAI_API_KEY,payments:!!E.STRIPE_SECRET_KEY,plans:PLANS}));
 app.get('/api/integrations',auth,(req,res)=>res.json([
  {id:'google',name:'Google Ads / YouTube',status:'pendente',note:'Requer OAuth2 + Developer Token aprovado pelo Google.'},
  {id:'meta',name:'Meta Ads (Facebook/Instagram)',status:'pendente',note:'Requer app Meta aprovado (Marketing API).'},
