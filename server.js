@@ -44,7 +44,7 @@ app.get('/api/me',auth,(req,res)=>{
  const used=db.prepare("select count(*) c from ads where user_id=? and created>=date('now','start of month')").get(req.u.id).c;
  res.json({...pub(req.u),used,limit:PLANS[req.u.plan].limit})});
 app.put('/api/me',auth,(req,res)=>{const n=S(req.body.name,80);if(!n)return res.status(400).json({error:'Nome inválido.'});db.prepare('update users set name=? where id=?').run(n,req.u.id);res.json({ok:true})});
-app.get('/api/status',(req,res)=>res.json({ai_text:!!E.ANTHROPIC_API_KEY,ai_image:!!E.OPENAI_API_KEY,payments:!!E.STRIPE_SECRET_KEY,plans:PLANS}));
+app.get('/api/status',(req,res)=>res.json(.{ai_text:!!E.GROQ_API_KEY_image:!!E.OPENAI_API_KEY,payments:!!E.STRIPE_SECRET_KEY,plans:PLANS}));
 app.get('/api/integrations',auth,(req,res)=>res.json([
  {id:'google',name:'Google Ads / YouTube',status:'pendente',note:'Requer OAuth2 + Developer Token aprovado pelo Google.'},
  {id:'meta',name:'Meta Ads (Facebook/Instagram)',status:'pendente',note:'Requer app Meta aprovado (Marketing API).'},
@@ -52,27 +52,47 @@ app.get('/api/integrations',auth,(req,res)=>res.json([
 app.post('/api/integrations/:id/connect',auth,(req,res)=>res.status(501).json({error:'Integração oficial ainda não implementada. Veja o README.'}));
 // ---- IA ----
 const PLAT=['Google Ads','YouTube Ads','Instagram Ads','Facebook Ads','TikTok Ads'];
-async function aiText(f){
+
+ async function aiText(f){
  const p=`Você é um redator publicitário sênior brasileiro. Crie material para ${f.platform}.
-Empresa: ${f.company}\nTipo de negócio: ${f.type}\nProduto/serviço: ${f.product}\nPúblico-alvo: ${f.audience}\nObjetivo: ${f.goal}
-Responda em português, SOMENTE com estas seções (use exatamente estes títulos):
-## Títulos (5, respeitando limites de caracteres da plataforma)
+Empresa: ${f.company}
+Tipo de negócio: ${f.type}
+Produto/serviço: ${f.product}
+Público-alvo: ${f.audience}
+Objetivo: ${f.goal}
+
+Responda em português, SOMENTE com estas seções:
+## Títulos (5)
 ## Descrições (3)
 ## Textos persuasivos (2, com CTA)
 ## Ideias de campanha (4)
-## Roteiro de vídeo (cena a cena, 15-30s)
-## Prompt de imagem (1 parágrafo descrevendo a imagem ideal do anúncio)`;
- const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':E.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01','content-type':'application/json'},
-  body:JSON.stringify({model:E.ANTHROPIC_MODEL||'claude-sonnet-4-6',max_tokens:2000,messages:[{role:'user',content:p}]})});
- const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Erro na API de texto');return j.content.map(c=>c.text||'').join('')}
-async function aiImage(f,desc){
- const r=await fetch('https://api.openai.com/v1/images/generations',{method:'POST',headers:{Authorization:'Bearer '+E.OPENAI_API_KEY,'content-type':'application/json'},
+## Roteiro de vídeo (15-30s)
+## Prompt de imagem (1 parágrafo)`;
+
+ const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+  method:'POST',
+  headers:{
+   'Authorization':'Bearer '+E.GROQ_API_KEY,
+   'Content-Type':'application/json'
+  },
+  body:JSON.stringify({
+   model:'llama-3.3-70b-versatile',
+   messages:[{role:'user',content:p}],
+   max_tokens:2000
+  })
+ });
+
+ const j=await r.json();
+ if(!r.ok)throw new Error(j.error?.message||'Erro na API Groq');
+ return j.choices?.[0]?.message?.content||'';
+   }
+async function aiImage(f,desc){ const r=await fetch('https://api.openai.com/v1/images/generations',{method:'POST',headers:{Authorization:'Bearer '+E.OPENAI_API_KEY,'content-type':'application/json'},
   body:JSON.stringify({model:E.OPENAI_IMAGE_MODEL||'gpt-image-1',prompt:`Imagem publicitária para ${f.platform}, sem texto escrito: ${desc}`,size:'1024x1024'})});
  const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Erro na API de imagem');return 'data:image/png;base64,'+j.data[0].b64_json}
 app.post('/api/generate',auth,rl({windowMs:6e4,max:10}),async(req,res)=>{
  const b=req.body,f={company:S(b.company,100),type:S(b.type,100),product:S(b.product,300),audience:S(b.audience,200),goal:S(b.goal,200),platform:S(b.platform,30)};
  if(!PLAT.includes(f.platform)||Object.values(f).some(v=>!v))return res.status(400).json({error:'Preencha todos os campos.'});
- if(!E.ANTHROPIC_API_KEY)return res.status(503).json({pending:true,error:'Integração de IA pendente: configure ANTHROPIC_API_KEY no .env.'});
+ if(!E.GROQ_API_KEY)return res.status(503).json({pending:true,error:'Integração Groq pendente: configure GROQ_API_KEY no Render.'});
  const used=db.prepare("select count(*) c from ads where user_id=? and created>=date('now','start of month')").get(req.u.id).c;
  if(used>=PLANS[req.u.plan].limit)return res.status(402).json({error:'Limite do plano atingido. Faça upgrade.'});
  try{const text=await aiText(f);let image=null,imgNote=null;
