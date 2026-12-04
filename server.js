@@ -76,7 +76,7 @@ Responda em português, SOMENTE com estas seções:
    'Content-Type':'application/json'
   },
   body:JSON.stringify({
-   openai/gpt-oss-120b.
+   model:'openai/gpt-oss-120b',
    messages:[{role:'user',content:p}],
    max_tokens:2000
   })
